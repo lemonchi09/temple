@@ -4063,7 +4063,7 @@ navigator.storage?.persist?.().catch(() => {});
 const SWOK = false && (location.protocol === 'https:' || location.hostname === '127.0.0.1');
 let hasNew = false, swReg = null;
 if (SWOK) {
-  const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').then(r => { swReg = r; r.addEventListener('updatefound', () => { if (had) setTimeout(() => { if (r.installing) toast('新版下載中，先不要關掉畫面'); }, 2500); }); }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { hasNew = true; showNew(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) swReg?.update().catch(() => {}); });
 }
@@ -4071,7 +4071,7 @@ function showNew() {
   if (document.getElementById('nv')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'nv'; b.textContent = '有新版本，點一下更新'; b.style.cssText = 'position:fixed;z-index:40;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));min-height:44px;padding:8px 20px;border:0;border-radius:99px;background:#2b63d6;color:#fff;font:700 16px/1.4 inherit;font-family:inherit;box-shadow:0 4px 14px rgba(23,38,61,.3)';
   b.onclick = () => location.reload(); document.body.append(b);
 }
-async function checkNew() { if (!swReg) return false; await swReg.update(); for (let i = 0; i < 40 && !hasNew && (swReg.installing || swReg.waiting || i < 3); i++) await new Promise(r => setTimeout(r, 500)); return hasNew; }
+async function checkNew() { if (!swReg) return false; await swReg.update(); for (let i = 0; i < 360 && !hasNew && (swReg.installing || swReg.waiting || i < 4); i++) { if (i === 4) toast('新版下載中，先不要關掉畫面'); await new Promise(r => setTimeout(r, 500)); } if (!hasNew && swReg.installing) throw Error('還在下載，請連 Wi-Fi 再按一次'); return hasNew; }
 /* 預覽／測試用：在記憶體中模擬試算表 */
 (function (g) {
   var S = {};
