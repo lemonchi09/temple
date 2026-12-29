@@ -5356,15 +5356,15 @@ function wishDlg(y = wishY(), ask) {
 /* 12 月 15 日起問下一年；錯過的，1 月補問。每 3 天最多問一次 */
 function wishAsk() { const t = today(), y = +t.slice(0, 4), n = t.slice(5) >= '12-15' ? y + 1 : t.slice(5, 7) === '01' ? y : 0; if (!n || wishes()[n] || gapD(store.get('wish') || '2000-01-01') > -3 || $('#dlg').open) return false; store.set('wish', t); wishDlg(n, true); return true; }
 /* ---------- 檸檬宮 ---------- */
-const NAMES0 = { app: '檸檬宮', ask: '問事殿', money: '香油錢', lamp: '點燈', merit: '功德簿', goal: '許願樹', care: '貓咪島', trip: '雲遊碼頭', wins: '得標燈牆', war: '戰情島', learn: '學習島' };
-const IDEAS = { money: ['香油錢', '破財消災', '散財簿'], merit: ['功德簿', '金榜', '財神殿'], lamp: ['點燈', '光明燈', '今日功課'], ask: ['問事殿', '請示神明', '求籤處'], goal: ['許願樹', '還願樹', '心願牆'], wins: ['封神榜', '得標燈牆', '凱旋燈廊'] };
+const NAMES0 = { app: '檸檬宮', ask: '問事殿', money: '香油錢', lamp: '點燈', merit: '功德簿', goal: '許願樹', care: '貓咪島', trip: '雲遊碼頭', wins: '封神榜', war: '戰情島', learn: '學習島' };
+const IDEAS = { money: ['香油錢', '破財消災', '散財簿'], merit: ['功德簿', '金榜', '財神殿'], lamp: ['點燈', '光明燈', '今日功課'], ask: ['問事殿', '請示神明', '求籤處'], goal: ['許願樹', '還願樹', '心願牆'], wins: ['封神榜', '金榜題名', '凱旋燈廊'] };
 const KIND = { money: '每日記帳', merit: '案件與獎金', lamp: '每日待辦', ask: '抽籤與擲筊', goal: '年度目標', care: '平安符', trip: '雲遊簿', wins: '一案一盞', war: '標案進度', learn: '每日一課' };
 const NI = { home: '<path d="M3 10c4 0 7-2 9-5 2 3 5 5 9 5M5 11v9h14v-9M10 20v-5h4v5"/>', ask: '<path d="M7 9h10l-1.200 11H8.200ZM9 9V3M12 9V2M15 9V4"/>', money: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500h5v5h-5z"/>', lamp: '<path d="M12 3c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1-4 4-7ZM6 17h12M8 21h8M12 14v3"/>', merit: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM9 9h6M9 13h6"/>' };
 const TP = { t: null, cases: [], pay: {}, todo: [], goal: [], trip: [], care: [] };
 const doc = async k => (await DB()).doc(await mine() + '/temple/' + k);
 let chain = Promise.resolve();
 const keep = k => { const v = clone(k === 't' ? TP.t : { v: TP[k] }); return chain = chain.catch(() => {}).then(async () => (await doc(k)).set(v)); };
-const nm = k => TP.t?.names?.[k] || NAMES0[k];
+const nm = k => { const n = TP.t?.names?.[k]; return n && !(k === 'wins' && n === '得標燈牆') ? n : NAMES0[k]; };
 const money = n => `<span class="m">${tw(n)}</span>`;
 const MT = [['case', '金榜', '案件'], ['bonus', '福報', '獎金'], ['pay', '俸祿', '年薪'], ['side', '偏財', '其他收入']];
 let hall = 'home', G3 = null, mtab = 'case', yr = +today().slice(0, 4), flt = '全部', side = 'new';
